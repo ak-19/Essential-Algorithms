@@ -1,29 +1,24 @@
 from typing import List
 
 class SparseTable:
-    def __init__(self, arr: List[int], op):
-        """Builds a sparse table for idempotent op = max/min over arr."""
-        self.n = len(arr)
+    def __init__(self, A: List[int], op):
+        """
+        Builds a sparse table for idempotent op = max/min over A.
+        """
+        self.n = len(A)
         self.op = op
-        self.log = [0]*(self.n+1)
-        for i in range(2, self.n+1):
-            self.log[i] = self.log[i//2] + 1
-        K = self.log[self.n] + 1
-        self.st = [arr[:]]  # st[0] is length-1 intervals
-        j = 1
-        while j < K:
-            prev = self.st[j-1]
-            size = 1 << (j-1)
-            cur = [self.op(prev[i], prev[i+size]) for i in range(self.n - (1<<j) + 1)]
-            self.st.append(cur)
-            j += 1
+        self.k = self.n.bit_length()
+        self.st = [[0] * self.n for _ in range(self.k)]
+
+        for i in range(self.n): self.st[0][i] = A[i]
+
+        for k in range(1, self.k):
+            length = 1 << k
+            half = length >> 1
+            for i in range(self.n - length + 1):
+                self.st[k][i] = op(self.st[k - 1][i], self.st[k - 1][i + half] )
 
     def query(self, L: int, R: int) -> int:
         """Inclusive range query in O(1)."""
-        j = self.log[R - L + 1]
-        return self.op(self.st[j][L], self.st[j][R - (1<<j) + 1])
-    
-
-# example usage
-st_max = SparseTable([2,3,4,1,2], max)
-st_min = SparseTable([1,2,1,2,1], min)
+        k = (R - L + 1).bit_length() - 1
+        return self.op(self.st[k][L], self.st[k][R - (1 << k) + 1])
