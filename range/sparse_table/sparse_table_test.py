@@ -2,7 +2,7 @@ import unittest
 from importlib import import_module
 
 
-SparseTable = import_module("sparse-table").SparseTable
+SparseTable = import_module("sparse_table").SparseTable
 
 
 class SparseTableTest(unittest.TestCase):
