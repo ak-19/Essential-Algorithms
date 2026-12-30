@@ -23,7 +23,7 @@ class SparseTable:
         -3
     """
 
-    def __init__(self, A: List[int], op):
+    def __init__(self, A: List[int], op=min):
         self.n = len(A)
         self.op = op
         self.k = self.n.bit_length()
